@@ -1,0 +1,22 @@
+# Upload the listing metadata under metadata/ and the staged screenshots.
+app_identifier("one.whatcoloristhis.visiontest")
+# Deliver uses the numeric App Store Connect team, not the Developer Portal team.
+team_id(ENV.fetch("FASTLANE_ITC_TEAM_ID"))
+username(ENV.fetch("FASTLANE_USER"))
+
+# The binary is uploaded via Xcode Organizer / Transporter, not here.
+skip_binary_upload(true)
+
+# CFBundleVersion lives in project.yml, bumped by hand per release.
+skip_app_version_update(true)
+
+# Phased release toggled in the ASC UI, not from here.
+automatic_release(false)
+
+# Don't auto-submit. TestFlight first, then the full submit dance.
+submit_for_review(false)
+
+# Skip the HTML preview prompt (CI-friendly).
+force(true)
+
+# Supply the ignored review_information contact files locally before upload.

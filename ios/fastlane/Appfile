@@ -1,0 +1,4 @@
+app_identifier("one.whatcoloristhis.visiontest")
+apple_id(ENV.fetch("FASTLANE_USER"))
+team_id(ENV.fetch("FASTLANE_TEAM_ID"))
+itc_team_id(ENV.fetch("FASTLANE_ITC_TEAM_ID"))

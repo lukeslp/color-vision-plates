@@ -1,0 +1,7 @@
+Color Vision Plates 1.0.5 brings back plain results.
+
+- Results use plain names again, such as "Typical Color Vision" or "Likely Red-Type Color Difference", with a short note on what that might mean day to day.
+- The plate-group wording from 1.0.4 is gone.
+- Still a screening, not a diagnosis. The app says so before the test and on your results.
+
+Questions: https://lukesteuber.com
