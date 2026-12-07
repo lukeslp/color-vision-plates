@@ -1222,9 +1222,11 @@
             document.body.classList.add('testing');
             currentPlate = 0; answers.length = 0;
             calibrationWarning = false;
+            inDemo = true;
             rerollSessionSalt();
             reshufflePlateOrder();
             showCalibration();
+            warnIfLightMode();
         });
 
         // ── Calibration probe ────────────────────────────────────────
@@ -1250,11 +1252,7 @@
             calibrationSection.style.display = 'block';
             calibrationSection.scrollIntoView({ behavior: 'smooth' });
             renderCalibrationPatches();
-            // Wake lock + light-mode hint kick off here, before the
-            // first plate. Both are best-effort — fall through silently
-            // on browsers / devices that don't support them.
             requestWakeLock();
-            warnIfLightMode();
         }
 
         // Keep the screen awake during the test so a 90-second pause
@@ -1326,6 +1324,7 @@
         function onCalibrationPick(e) {
             var picked = parseInt(e.currentTarget.dataset.index, 10);
             if (picked === calibrationOddIndex) {
+                calibrationWarning = false;
                 calibrationFeedback.textContent = 'Good. Continuing to the test.';
                 calibrationFeedback.style.color = 'var(--success)';
                 setTimeout(proceedFromCalibration, 600);
@@ -1340,7 +1339,8 @@
         function proceedFromCalibration() {
             calibrationSection.style.display = 'none';
             testSection.style.display = 'flex';
-            showDemo();
+            if (inDemo) showDemo();
+            else showPlate(0);
             testSection.scrollIntoView({ behavior: 'smooth' });
         }
 
@@ -1351,7 +1351,6 @@
         });
 
         function showDemo() {
-            inDemo = true;
             var size = plateSize();
             renderPlate(testCanvas, DEMO_PLATE, size);
             plateStartMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -1552,15 +1551,12 @@
                 // or every input on the retake run is swallowed.
                 submitting = false;
                 resultsSection.style.display = 'none';
-                testSection.style.display = 'flex';
                 document.body.classList.add('testing');
                 currentPlate = 0; answers.length = 0;
-                calibrationWarning = false;
                 rerollSessionSalt();
                 reshufflePlateOrder();
-                // Skip the demo on retake — user has already done it.
-                showPlate(0);
-                testSection.scrollIntoView({ behavior: 'smooth' });
+                if (calibrationWarning) showCalibration();
+                else proceedFromCalibration();
             });
         }
 
