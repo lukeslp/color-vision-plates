@@ -1521,7 +1521,10 @@
             submitAnswer(answerInput.value.trim(), false);
         });
         answerInput.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') { e.preventDefault(); submitAnswer(answerInput.value.trim(), false); }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!e.repeat) submitAnswer(answerInput.value.trim(), false);
+            }
         });
 
         // Shape: button click auto-advances

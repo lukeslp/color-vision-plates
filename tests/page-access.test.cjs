@@ -4,8 +4,55 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { test } = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+
+test('holding Enter submits only once and a fresh press can submit a blank', () => {
+  const platesSource = html.match(/^        var PLATES = \[[^]*?^        \];/m);
+  const answerSource = html.match(/^        function showPlate\([^]*?^        answerInput\.addEventListener\('keydown', [^]*?^        \}\);/m);
+  assert.ok(platesSource && answerSource, 'Missing plate or number answer code');
+
+  const element = {
+    style: {}, classList: { add() {}, remove() {} },
+    setAttribute() {}, querySelectorAll() { return []; }, addEventListener() {},
+  };
+  let keydown;
+  const answerInput = {
+    value: '8', focus() {},
+    addEventListener(type, handler) {
+      if (type === 'keydown') keydown = handler;
+    },
+  };
+  const answers = [];
+  const context = vm.createContext({
+    answerInput, answers, inDemo: true, currentPlate: 0, plateStartMs: 0,
+    displayOrder: [0, 6, 11, 1], // Control, then both red-type classifiers
+    window: {}, document: { getElementById: () => element },
+    testCanvas: element, progressBar: element, numberAnswer: element,
+    shapeAnswer: element, nextBtn: element, plateSize: () => 320, renderPlate() {},
+  });
+  vm.runInContext(platesSource[0] + '\n' + answerSource[0], context);
+  const enter = (repeat = false) => keydown({ key: 'Enter', repeat, preventDefault() {} });
+  const submitted = () => answers.map(answer => [answer.plate, answer.userAnswer]);
+
+  enter();
+  assert.equal(context.inDemo, false);
+  enter(true);
+  assert.deepEqual(submitted(), [], 'holding Enter after practice should leave the control unanswered');
+
+  answerInput.value = '12';
+  enter();
+  enter(true);
+  enter(true);
+  assert.deepEqual(submitted(), [[0, '12']], 'holding Enter after the control should leave both classifiers unanswered');
+  assert.equal(context.currentPlate, 1);
+  assert.equal(answerInput.value, '');
+
+  enter();
+  assert.deepEqual(submitted(), [[0, '12'], [6, '']]);
+  assert.equal(context.currentPlate, 2);
+});
 
 test('plate label for screen readers names the task, not the plate group', () => {
   assert.ok(html.includes("': ' + prompt + ' hidden in the colored dots'"), 'Missing the plate label');
