@@ -190,3 +190,29 @@ test('prevalence figures cover the groups they are attached to', () => {
   }
   assert.doesNotMatch(html, /5-8% of men/);
 });
+
+test('recorded brightness gap for the remaining cone on the subtype plates', () => {
+  // Not a pass mark for the plates. Equal L* is equal brightness for typical
+  // vision only; this records how far the cone a dichromat still has differs
+  // between figure and ground, as written up in docs/dichromat-brightness.md.
+  // Linear BT.709 RGB to Smith-Pokorny LMS: Vienot, Brettel & Mollon (1999), eq. 4.
+  const toLms = [[17.8824, 43.5161, 4.11935], [3.45565, 27.1554, 3.86714], [0.0299566, 0.184309, 1.46709]];
+  const linear = c => { c /= 255; return c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92; };
+  const cone = (color, row) => {
+    const rgb = I.hexToRgb(context.labToHex(color.L, color.a, color.b)).map(linear);
+    return toLms[row].reduce((sum, weight, i) => sum + weight * rgb[i], 0);
+  };
+  const doc = fs.readFileSync(path.join(__dirname, '../docs/dichromat-brightness.md'), 'utf8');
+  // Protan brightness from M cones (row 1), deutan from L cones (row 0).
+  for (const [number, group, row, percent] of [
+    [7, 'protan', 1, 39.1], [12, 'protan', 1, 30.2], [8, 'deutan', 0, -13.2], [13, 'deutan', 0, -12.1],
+  ]) {
+    const p = plates[number - 1];
+    assert.deepEqual(p.tests, [group]);
+    const measured = (cone(p.fg, row) / cone(p.bg, row) - 1) * 100;
+    assert.ok(Math.abs(measured - percent) < 0.05, `Plate ${number}: ${measured.toFixed(2)}%`);
+    const written = (percent > 0 ? '+' : '\u2212') + Math.abs(percent).toFixed(1) + '%';
+    assert.ok(doc.includes(`| ${number} | ${group === 'protan' ? 'red-type' : 'green-type'} | ${written} |`),
+      `docs/dichromat-brightness.md is out of step for plate ${number}`);
+  }
+});

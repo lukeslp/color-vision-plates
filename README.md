@@ -55,6 +55,8 @@ Plates are rendered at runtime from CIELAB foreground/background specifications 
 | 2 | Experimental deutan-design |
 | 4 | Blue-yellow |
 
+Figure and ground share the same CIELAB lightness, which is equal brightness for typical vision only. Calculated from published average cone data, the experimental protan-design and deutan-design plates leave a brightness difference that someone with that deficiency might use to read the figure. [The brightness note](docs/dichromat-brightness.md) has the numbers, sources, and options; nobody was tested.
+
 `PLATES` and `scoreResults` are in `index.html`. All 14 scored plates run. The control stays first; the remaining order is shuffled. The result summarizes answers using ordered heuristic rules. Existing internal identifiers such as `protan`, `normal`, and `mild-tritan` are retained for native history and companion-app compatibility; they are not diagnoses or validated severity categories.
 
 The gray-patch exercise checks visibility of grayscale differences. It cannot calibrate screen colors or detect all display filters. Display rendering, lighting, viewing distance, input, and number recognition can affect answers.
@@ -81,6 +83,7 @@ The current web page loads pageview analytics from `stats.dr.eamer.dev`. The bun
 | `color-math.js` | Color conversion, simulation, and difference calculations |
 | `api.py`, `start.sh` | Optional Flask/Gunicorn static hosting |
 | `tests/` | Standalone numerical, scoring, and server checks |
+| `docs/dichromat-brightness.md` | Measured brightness gap on the subtype plates, with sources |
 | `ios/` | Native app, history, widget, and tests; bundles the root page |
 | `android-build/` | Bubblewrap TWA configuration and release checks |
 | `pwa.webmanifest`, `.well-known/assetlinks.json` | Hosted Android identity and origin association |

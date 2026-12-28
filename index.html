@@ -788,8 +788,11 @@
         //
         // Color science:
         //   All colors defined in CIELAB (L*, a*, b*). FG and BG share
-        //   identical L* and LR (luminance noise range), so the figure
-        //   boundary is purely chromatic — no luminance leak.
+        //   identical L* and LR (luminance noise range), so for typical
+        //   vision the figure boundary is chromatic only. L* is not
+        //   brightness for a dichromat: on the red-green plates the
+        //   remaining long- or middle-wave cone still differs between
+        //   figure and ground. See docs/dichromat-brightness.md.
         //
         //   Red-green plates: FG and BG separated on a*. Marginally aligned
         //     with both protan and deutan confusion lines (dE_protan 3-7,
