@@ -106,3 +106,11 @@ test('the gray-patch check is announced when it opens and after each choice', ()
   assert.equal(section.style.display, 'block');
   assert.equal(focused, 'calibration-title');
 });
+
+test('the retake button says what changes, and the iOS smoke test taps it by that name', () => {
+  // A retake keeps the same 14 figures and answers; only dots and order change.
+  const label = html.match(/id="retake-btn">([^<]*)</)[1];
+  assert.doesNotMatch(label, /different plates/i);
+  const smoke = fs.readFileSync(path.join(__dirname, '../ios/ColorVisionTestUITests/SmokeTest.swift'), 'utf8');
+  assert.ok(smoke.includes(`webView.buttons["${label}"]`), 'SmokeTest.swift looks for another label');
+});

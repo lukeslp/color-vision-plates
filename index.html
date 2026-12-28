@@ -639,7 +639,7 @@
                 </details>
 
                 <div class="result-actions">
-                    <button type="button" class="btn btn-secondary" id="retake-btn">Try with different plates</button>
+                    <button type="button" class="btn btn-secondary" id="retake-btn">Retake with new dot patterns</button>
                 </div>
 
                 <div class="result-section-break"></div>
@@ -1119,7 +1119,7 @@
         }
 
         // Session salt — rerolled when the user starts a fresh test (or
-        // hits "retake with different plates"). Mixed into each plate's
+        // hits "Retake with new dot patterns"). Mixed into each plate's
         // seed so dot positions shift across visits. This does not prevent
         // answer memorization. The plate's correct answer (the digit "74") is
         // unchanged because the answer comes from plate.value, not the seed.
@@ -1544,9 +1544,9 @@
 
         // Retake — reroll the session salt so dot patterns shift, then
         // run the test from plate 1. The plate *answers* are unchanged
-        // (still "74", "8", etc.) but the constellation of dots looks
-        // different, so a user who memorized the answer key from a
-        // previous run can't game the result.
+        // (still "74", "8", etc.) and only the constellation of dots and
+        // the plate order change, so remembered answers can still carry
+        // over from a previous run.
         var retakeBtn = document.getElementById('retake-btn');
         if (retakeBtn) {
             retakeBtn.addEventListener('click', function() {
