@@ -543,13 +543,13 @@
         <!-- Calibration probe (gray-ramp odd-patch detection) -->
         <section id="calibration-section" class="container" aria-label="Display calibration check" role="region" style="display:none;">
             <div style="text-align:center; max-width:520px; margin:0 auto;">
-                <h2 style="font-size:1.4rem; margin-bottom:8px;">Quick screen check</h2>
+                <h2 id="calibration-title" tabindex="-1" style="font-size:1.4rem; margin-bottom:8px; outline:none;">Quick screen check</h2>
                 <p style="color:var(--text-muted); margin-bottom:24px; font-size:0.95rem;">One of these gray squares is slightly brighter than the others. Tap it. This checks whether you can distinguish these gray patches; it does not calibrate screen colors.</p>
                 <div id="calibration-warning-filters" style="margin-bottom:18px; padding:12px 16px; background:rgba(240,200,80,0.08); border:1px solid rgba(240,200,80,0.3); border-radius:var(--radius-sm); font-size:0.85rem; color:var(--text); text-align:left;">
                     <strong>Before you start:</strong> turn off <span class="os-other">Night Shift, True Tone,</span><span class="os-android">Night Light, eye comfort or reading modes, adaptive color,</span> and any blue-light filters. They warm the white point and shift hues, especially affecting the blue-yellow plates. Set screen brightness to maximum.
                 </div>
                 <div id="calibration-patches" style="display:flex; gap:14px; justify-content:center; margin-bottom:24px;" role="group" aria-label="Click the patch that looks different"></div>
-                <div id="calibration-feedback" style="min-height:36px; margin-bottom:16px;"></div>
+                <div id="calibration-feedback" role="status" style="min-height:36px; margin-bottom:16px;"></div>
                 <div id="calibration-actions" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                     <button class="btn btn-secondary" id="calibration-retry" style="display:none;">Retry calibration</button>
                     <button class="btn btn-ghost" id="calibration-skip" style="display:none;">Skip - results may be inaccurate</button>
@@ -1252,6 +1252,10 @@
             calibrationSection.style.display = 'block';
             calibrationSection.scrollIntoView({ behavior: 'smooth' });
             renderCalibrationPatches();
+            // The Start button has just been hidden. Put focus on the
+            // heading so a screen reader lands on the check and reads it.
+            var calibrationTitle = document.getElementById('calibration-title');
+            if (calibrationTitle) calibrationTitle.focus({ preventScroll: true });
             requestWakeLock();
         }
 

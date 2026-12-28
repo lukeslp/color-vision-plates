@@ -90,3 +90,19 @@ test('progress bar has a name and a spoken value; Privacy opens beside the resul
   assert.match(html, /setAttribute\('aria-valuetext', 'Plate ' \+ \(index \+ 1\) \+ ' of ' \+ PLATES\.length\)/);
   assert.match(html, /<a href="https:\/\/whatcoloristhis\.one\/test\/privacy\.html" target="_blank" rel="noopener">Privacy<\/a>/);
 });
+
+test('the gray-patch check is announced when it opens and after each choice', () => {
+  // The feedback line changes without taking focus, so it is a status message.
+  assert.match(html, /<div id="calibration-feedback" role="status"/);
+  // Start hides its own button; focus moves to the heading of the check.
+  assert.match(html, /<h2 id="calibration-title" tabindex="-1"/);
+  const show = html.match(/^        function showCalibration\(\) \{[^]*?^        \}/m)[0];
+  let focused = null;
+  const section = { style: {}, scrollIntoView() {} };
+  vm.runInContext(show + '\nshowCalibration();', vm.createContext({
+    calibrationSection: section, renderCalibrationPatches() {}, requestWakeLock() {},
+    document: { getElementById: id => ({ focus() { focused = id; } }) },
+  }));
+  assert.equal(section.style.display, 'block');
+  assert.equal(focused, 'calibration-title');
+});
