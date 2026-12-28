@@ -25,6 +25,7 @@ const context = vm.createContext({
 vm.runInContext([
   declaration('labToHex'), platesSource[0], declaration('verifyPlates'),
   declaration('displayFilterNames'), declaration('scoreResults'),
+  html.match(/var DAY_TO_DAY = \{[^]*?\n        \};/)[0],
 ].join('\n'), context);
 const plain = value => JSON.parse(JSON.stringify(value));
 const plates = plain(context.PLATES);
@@ -151,4 +152,26 @@ test('a result that follows blue-yellow misses says so', () => {
   const result = score({missed:[2,3,4,5,6,7,8,9,10,11,12,13,14]});
   assert.equal(result.byFailed, 4);
   assert.match(result.description, /4 blue-yellow/);
+});
+
+test('close answers on blue-yellow plates are not given a red-green clinical name', () => {
+  assert.doesNotMatch(score({near:[4,10]}).description, /deuteranomaly|protanomaly/);
+  assert.doesNotMatch(score({near:[4,7]}).description, /deuteranomaly|protanomaly/);
+  assert.match(score({near:[7,12]}).description, /deuteranomaly or protanomaly/);
+});
+
+test('blue-yellow result text names the confusions and rate its sources give', () => {
+  // National Eye Institute: blue with green, yellow with pink or red.
+  // MedlinePlus Genetics: fewer than 1 in 10,000 people.
+  const result = score({missed:[4,6,10]});
+  const text = [result.description, ...context.DAY_TO_DAY.tritan].join(' ');
+  assert.match(text, /blue from green/);
+  assert.match(text, /fewer than 1 in 10,000/);
+  assert.doesNotMatch(text, /blues from yellows|rarest/);
+});
+
+test('the mild red-green note does not say which plates were missed', () => {
+  // Plates 2 and 3 have two of the widest red-green separations.
+  assert.equal(score({missed:[2,3]}).type, 'mild-red-green');
+  assert.doesNotMatch(context.DAY_TO_DAY['mild-red-green'].join(' '), /subtle plates/);
 });
