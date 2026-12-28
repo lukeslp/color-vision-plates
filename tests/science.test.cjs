@@ -175,3 +175,18 @@ test('the mild red-green note does not say which plates were missed', () => {
   assert.equal(score({missed:[2,3]}).type, 'mild-red-green');
   assert.doesNotMatch(context.DAY_TO_DAY['mild-red-green'].join(' '), /subtle plates/);
 });
+
+test('prevalence figures cover the groups they are attached to', () => {
+  // Protanopia and protanomaly are each about 1% of men, together about 2%;
+  // deuteranopia about 1% and deuteranomaly about 5%, together about 6%.
+  assert.match(score({missed:[7,12]}).description, /About 2% of men .* protanopia or protanomaly/);
+  assert.match(score({missed:[8,13]}).description, /About 6% of men .* deuteranopia or deuteranomaly/);
+  // 1 in 12 men and 1 in 200 women is the red-green rate for Northern
+  // European ancestry (MedlinePlus Genetics; Birch 2012 gives 4% to 6.5%
+  // for men of Chinese and Japanese ethnicity).
+  for (const text of [score({missed:[2,3,5]}).description, score({}).description,
+    context.DAY_TO_DAY['mild-red-green'].join(' ')]) {
+    assert.match(text, /Northern European ancestry/);
+  }
+  assert.doesNotMatch(html, /5-8% of men/);
+});

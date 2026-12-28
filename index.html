@@ -1679,14 +1679,14 @@
             if (tritanFailed <= 1 && deutanOnlyFailed === 0 && (protanOnlyFailed >= 2 || (protanOnlyFailed === 1 && rgFailed >= 2))) {
                 var sev = (protanOnlyFailed >= 2 && rgFailed >= 2) ? 'Likely Red-Type Color Difference' : 'Possible Red-Type Color Difference';
                 return result('protan', sev, 'badge-cvd',
-                    'Your pattern matches the red-weakness signature — the red-type plates were missed (' + protanOnlyFailed + ' of ' + c.protanOnly.total + ') while the green-type plates came through clearly. About 1% of men have this pattern. The clinical name is protanopia or protanomaly.', true);
+                    'Your pattern matches the red-weakness signature — the red-type plates were missed (' + protanOnlyFailed + ' of ' + c.protanOnly.total + ') while the green-type plates came through clearly. About 2% of men have a red-type difference. The clinical name is protanopia or protanomaly.', true);
             }
 
             // 4. Deutan-type signal — same gating rationale as rule 3.
             if (tritanFailed <= 1 && protanOnlyFailed === 0 && (deutanOnlyFailed >= 2 || (deutanOnlyFailed === 1 && rgFailed >= 2))) {
                 var sevD = (deutanOnlyFailed >= 2 && rgFailed >= 2) ? 'Likely Green-Type Color Difference' : 'Possible Green-Type Color Difference';
                 return result('deutan', sevD, 'badge-cvd',
-                    'Your pattern matches the green-weakness signature — the green-type plates were missed (' + deutanOnlyFailed + ' of ' + c.deutanOnly.total + ') while the red-type plates came through clearly. About 5% of men have this pattern. The clinical name is deuteranopia or deuteranomaly.', true);
+                    'Your pattern matches the green-weakness signature — the green-type plates were missed (' + deutanOnlyFailed + ' of ' + c.deutanOnly.total + ') while the red-type plates came through clearly. About 6% of men have a green-type difference. The clinical name is deuteranopia or deuteranomaly.', true);
             }
 
             // 5. Mixed classifier — fails both classifier sets. Needs three
@@ -1704,7 +1704,7 @@
                 return result('red-green',
                     'Likely Red-Green Color Difference',
                     'badge-cvd',
-                    'You missed ' + rgFailed + ' of ' + c.rgScreen.total + ' general red-green plates. The other plates did not point clearly to the red-type or green-type subtype, so which kind is uncertain. About 8% of men and 0.5% of women have some form of red-green color vision difference.', true);
+                    'You missed ' + rgFailed + ' of ' + c.rgScreen.total + ' general red-green plates. The other plates did not point clearly to the red-type or green-type subtype, so which kind is uncertain. Among people of Northern European ancestry, about 8% of men and 0.5% of women have some form of red-green color vision difference; rates differ in other populations.', true);
             }
 
             // 7. Tritan/blue-yellow
@@ -1747,7 +1747,7 @@
                 ? ' One plate was missed, which is within the typical noise floor for a self-administered test of this length.'
                 : '';
             return result('normal', 'Typical Color Vision', 'badge-normal',
-                'Your answers are consistent with typical color vision.' + noiseNote + ' About 1 in 12 men and 1 in 200 women have some form of color vision difference, so this still matters for design and accessibility work even when your own vision is typical.');
+                'Your answers are consistent with typical color vision.' + noiseNote + ' About 1 in 12 men and 1 in 200 women of Northern European ancestry have a red-green color vision difference, so this still matters for design and accessibility work even when your own vision is typical.');
         }
 
         // Day-to-day implications per result type, surfaced on the
@@ -1778,7 +1778,7 @@
                           'Most color-blind-safe palettes are designed for stronger color vision differences and will work fine for you too.'],
             'mild-red-green': ['You missed some of the red-green plates.',
                           'This may be true mild anomaly, or display/attention noise. A retake in better lighting will clarify.',
-                          'About 5-8% of men have some form of mild red-green difference, often without realizing it.'],
+                          'Red-green differences are common, about 1 in 12 men of Northern European ancestry, and mild ones often go unnoticed.'],
             'mild-tritan': ['You showed mild difficulty with blue-yellow discrimination.',
                           'True blue-yellow difference is rare; this could also reflect screen calibration. Retake with a recalibrated display if possible.'],
             'mild-combined': ['Mild differences across both red-green and blue-yellow axes — this combination is unusual.',
