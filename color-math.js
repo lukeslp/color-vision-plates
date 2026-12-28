@@ -256,7 +256,12 @@
         };
     }
 
-    // --- CVD simulation (Brettel 1997) -----------------------------------
+    // --- CVD simulation ---------------------------------------------------
+    // Single-plane dichromat reduction, the simplification described by
+    // Vienot, Brettel & Mollon (1999), not the two half-planes of Brettel,
+    // Vienot & Mollon (1997). RGB_TO_LMS is the Hunt-Pointer-Estevez matrix
+    // (D65-normalised) times the sRGB matrix, not the Smith-Pokorny matrix
+    // printed in the 1999 paper, so outputs differ from that paper's.
 
     const RGB_TO_LMS = [
         [0.31399022, 0.63951294, 0.04649755],

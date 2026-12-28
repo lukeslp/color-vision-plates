@@ -65,7 +65,7 @@ Retakes change dot positions and presentation order, but keep the same answers. 
 
 `color-math.js` contains my JavaScript implementation shared with What Color, including sRGB/CIELAB conversion, CIEDE2000, and single-plane color-vision simulations. This repository includes the code needed for its own screening and tests.
 
-The page's `verifyPlates` checks color distances within that implementation and exposes `window.__PLATE_VERIFICATION`. Its thresholds are project heuristics. Viénot, Brettel, and Mollon (1999) describe protan/deutan display simulations; that paper does not validate this screening or its approximate tritan matrix. None of these simulation checks establishes which figures a person can see.
+The page's `verifyPlates` checks color distances within that implementation and exposes `window.__PLATE_VERIFICATION`. Its thresholds are project heuristics. Viénot, Brettel, and Mollon (1999) describe single-plane protan/deutan display simulations. I use that reduction with Hunt-Pointer-Estevez cone responses, not the Smith-Pokorny matrix printed in the paper, so simulated colors differ from the paper's; see [the brightness note](docs/dichromat-brightness.md). The paper does not validate this screening or its approximate tritan matrix. None of these simulation checks establishes which figures a person can see.
 
 ## Privacy
 
@@ -118,7 +118,7 @@ Keep the page dependency-light: no bundler or framework is required. Preserve th
 - [Brettel, Viénot & Mollon (1997), *Computerized simulation of color appearance for dichromats*](https://vision.psychol.cam.ac.uk/jdmollon/papers/Dichromat_simulation.pdf).
 - [Viénot, Brettel & Mollon (1999), *Digital video colourmaps for checking the legibility of displays by dichromats*](https://vision.psychol.cam.ac.uk/jdmollon/papers/colourmaps.pdf).
 - Sharma, Wu & Dalal (2005), *The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations*. Color Research & Application 30(1), 21–30.
-- Ishihara (1917), *Tests for Colour-Blindness*, and Hardy, Rand & Rittler (1954), *HRR Pseudoisochromatic Plates*: historical inspiration for numbers and shapes, not a claim of equivalent performance.
+- Ishihara (1917), *Tests for Colour-Blindness*, and Hardy, Rand & Rittler (1954), *H-R-R polychromatic plates*, J. Opt. Soc. Am. 44(7), 509–523: historical inspiration for numbers and shapes, not a claim of equivalent performance.
 - [National Eye Institute: testing for color vision deficiency](https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/color-blindness/testing-color-vision-deficiency).
 
 ## License

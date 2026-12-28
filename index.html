@@ -675,14 +675,14 @@
                 <h3>About this screening</h3>
                 <p>I generate 14 colored-dot plates from CIELAB color specifications. Numbers and shapes are inspired by pseudoisochromatic tests such as Ishihara and HRR; these are original generated plates, not scans of their clinical plate sets.</p>
                 <p>The code groups plates into red-green, experimental protan/deutan, blue-yellow, and control sets. It checks foreground/background color differences using the project's single-plane color-vision simulations and CIEDE2000. These checks measure behavior of the mathematical model, not what a person will see.</p>
-                <p>The Viénot, Brettel &amp; Mollon (1999) paper describes red-green display simulations. This project's tritan matrix is an approximation and is not validated by that paper. Passing the verifier does not establish clinical accuracy for any plate group.</p>
+                <p>The Viénot, Brettel &amp; Mollon (1999) paper describes red-green display simulations that reduce colors to a single plane. This project uses that reduction with Hunt-Pointer-Estevez cone responses, not the Smith-Pokorny matrix printed in the paper, so its simulated colors differ from the paper's. Its tritan matrix is an approximation and is not validated by that paper. Passing the verifier does not establish clinical accuracy for any plate group.</p>
                 <p>The control plate uses brightness contrast. If it is missed, or the gray-patch check is skipped after a miss, the result is inconclusive. Other results summarize answer patterns using experimental rules.</p>
                 <p><strong>Limitations:</strong> Sensitivity, specificity, subtype accuracy, and severity assessment have not been established for this screening. Display colors, lighting, viewing distance, number recognition, and repeated exposure can affect answers. The gray-patch check does not calibrate colors. Matching every plate does not rule out a color vision difference. For a clinical assessment, see an eye care professional.</p>
                 <details style="margin-top:18px;">
                     <summary style="cursor:pointer; font-weight:600; font-size:0.85rem; color:var(--text); padding:13px 0; margin:-13px 0;">Citations &amp; references</summary>
                     <div style="margin-top:12px;">
                         <div class="citation">Ishihara, S. (1917). <em>Tests for Colour-Blindness</em>. Handaya, Tokyo, Hongo Harukicho.</div>
-                        <div class="citation">Hardy, L.H., Rand, G., &amp; Rittler, M.C. (1954). <em>HRR Pseudoisochromatic Plates for Detecting and Classifying Color Vision Deficiency</em>. American Optical Company.</div>
+                        <div class="citation">Hardy, L.H., Rand, G., &amp; Rittler, M.C. (1954). H-R-R polychromatic plates. <em>Journal of the Optical Society of America</em>, 44(7), 509-523.</div>
                         <div class="citation">Brettel, H., Viénot, F., &amp; Mollon, J.D. (1997). Computerized simulation of color appearance for dichromats. <em>Journal of the Optical Society of America A</em>, 14(10), 2647-2655.</div>
                         <div class="citation">Viénot, F., Brettel, H., &amp; Mollon, J.D. (1999). Digital video colourmaps for checking the legibility of displays by dichromats. <em>Color Research &amp; Application</em>, 24(4), 243-252. (Red-green display simulation reference.)</div>
                         <div class="citation">Sharma, G., Wu, W., &amp; Dalal, E.N. (2005). The CIEDE2000 color-difference formula: implementation notes, supplementary test data, and mathematical observations. <em>Color Research &amp; Application</em>, 30(1), 21-30.</div>
@@ -811,7 +811,8 @@
         //     visible to everyone. Failing it means display/lighting issue.
         //
         // Refs: Ishihara (1917), Hardy-Rand-Rittler (1954),
-        //       Brettel-Viénot-Mollon (1997 simulation),
+        //       Viénot-Brettel-Mollon (1999, single-plane simulation; this
+        //       code uses Hunt-Pointer-Estevez cones, not the paper's matrix),
         //       Sharma-Wu-Dalal (2005 CIEDE2000).
 
         // tests: array of CVD types this plate screens for. The verifier
@@ -929,7 +930,7 @@
               bg: { L: 50, LR: 14, a: -14, aR: 10, b: 3, bR: 12 } },
         ];
 
-        // ── Plate Verifier (Brettel 1997 simulation) ─────────────────
+        // ── Plate Verifier (single-plane dichromat simulation) ───────
         //
         // For each plate, simulate fg/bg under protan, deutan, and tritan
         // dichromacy and compute CIEDE2000 distance. A plate that *claims*
@@ -1729,8 +1730,9 @@
             //     floor for a 14-plate self-administered web test (a single
             //     missed plate is well within typical normal-vision noise:
             //     glance distraction, font confusion 3/8/0/6, mobile fat-
-            //     finger, or input typo). Real Ishihara screening tolerates
-            //     up to 7 of 24 misses (~29%) before classifying as CVD.
+            //     finger, or input typo). Printed plate tests such as
+            //     Ishihara also allow a few errors before a result counts
+            //     as deficient.
             if (totalRGFails >= 2) {
                 return result('mild-red-green', 'Possible Mild Red-Green Color Difference', 'badge-cvd',
                     'You missed ' + totalRGFails + ' red-green plates. This could be a mild color vision difference, or it could be display or attention factors.', true);

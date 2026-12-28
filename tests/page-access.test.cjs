@@ -114,3 +114,20 @@ test('the retake button says what changes, and the iOS smoke test taps it by tha
   const smoke = fs.readFileSync(path.join(__dirname, '../ios/ColorVisionTestUITests/SmokeTest.swift'), 'utf8');
   assert.ok(smoke.includes(`webView.buttons["${label}"]`), 'SmokeTest.swift looks for another label');
 });
+
+test('sources are cited as published and the simulation is credited as the code runs it', () => {
+  const root = path.join(__dirname, '..');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  const about = fs.readFileSync(path.join(root, 'ios/ColorVisionTest/SettingsViewController.swift'), 'utf8');
+  const math = fs.readFileSync(path.join(root, 'color-math.js'), 'utf8');
+  // Hardy, Rand & Rittler (1954) is a journal paper: J. Opt. Soc. Am. 44(7), 509-523.
+  for (const text of [html, readme, about]) {
+    assert.match(text, /H-R-R[\s\\]+polychromatic plates/i);
+    assert.doesNotMatch(text, /HRR\s+Pseudoisochromatic Plates/);
+  }
+  // One matrix per deficiency is the 1999 single-plane method, not the 1997 one.
+  assert.doesNotMatch(about, /confusion-line geometry from Brettel/);
+  assert.match(about, /single-plane color-vision \\\s+simulation \(after Viénot, Brettel & Mollon, 1999\)/);
+  assert.doesNotMatch(math, /CVD simulation \(Brettel 1997\)/);
+  for (const text of [html, readme, math]) assert.match(text, /Hunt-Pointer-Estevez/);
+});
