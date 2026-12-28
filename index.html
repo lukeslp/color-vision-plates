@@ -1666,14 +1666,17 @@
             //    within noise for a self-administered web test, and the
             //    classifiers are tuned to dichromat confusion lines, which
             //    anomalous trichromats only partially follow.
-            if (deutanOnlyFailed === 0 && (protanOnlyFailed >= 2 || (protanOnlyFailed === 1 && rgFailed >= 2))) {
+            //    Rules 3-5 also require at most one blue-yellow miss, as
+            //    rule 6 does: with two or more, the answers cross both
+            //    ranges and rule 8 reports that instead of dropping them.
+            if (tritanFailed <= 1 && deutanOnlyFailed === 0 && (protanOnlyFailed >= 2 || (protanOnlyFailed === 1 && rgFailed >= 2))) {
                 var sev = (protanOnlyFailed >= 2 && rgFailed >= 2) ? 'Likely Red-Type Color Difference' : 'Possible Red-Type Color Difference';
                 return result('protan', sev, 'badge-cvd',
                     'Your pattern matches the red-weakness signature — the red-type plates were missed (' + protanOnlyFailed + ' of ' + c.protanOnly.total + ') while the green-type plates came through clearly. About 1% of men have this pattern. The clinical name is protanopia or protanomaly.', true);
             }
 
             // 4. Deutan-type signal — same gating rationale as rule 3.
-            if (protanOnlyFailed === 0 && (deutanOnlyFailed >= 2 || (deutanOnlyFailed === 1 && rgFailed >= 2))) {
+            if (tritanFailed <= 1 && protanOnlyFailed === 0 && (deutanOnlyFailed >= 2 || (deutanOnlyFailed === 1 && rgFailed >= 2))) {
                 var sevD = (deutanOnlyFailed >= 2 && rgFailed >= 2) ? 'Likely Green-Type Color Difference' : 'Possible Green-Type Color Difference';
                 return result('deutan', sevD, 'badge-cvd',
                     'Your pattern matches the green-weakness signature — the green-type plates were missed (' + deutanOnlyFailed + ' of ' + c.deutanOnly.total + ') while the red-type plates came through clearly. About 5% of men have this pattern. The clinical name is deuteranopia or deuteranomaly.', true);
@@ -1683,7 +1686,7 @@
             //    classifier misses or a corroborating screener miss: exactly
             //    one miss on each side is two independent noise events away
             //    from "Typical", too thin a base for a "Strong" label.
-            if (protanOnlyFailed >= 1 && deutanOnlyFailed >= 1 &&
+            if (tritanFailed <= 1 && protanOnlyFailed >= 1 && deutanOnlyFailed >= 1 &&
                 (protanOnlyFailed + deutanOnlyFailed >= 3 || rgFailed >= 1)) {
                 return result('red-green-mixed', 'Strong Red-Green Color Difference', 'badge-cvd',
                     'You missed both red-type and green-type plates — unusual, since people typically pass one kind and miss the other. Your pattern fits a strong red-green difference where overall contrast cues are also reduced, or a less-common color vision pattern. ' + totalRGFails + ' of ' + (c.rgScreen.total + c.protanOnly.total + c.deutanOnly.total) + ' red-green plates were missed.', true);
