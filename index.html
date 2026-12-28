@@ -1033,7 +1033,8 @@
                 var idx = gi(x, y); if (idx < 0) return false;
                 var gx = Math.floor((x - cx + plateR) / cellSize);
                 var gy = Math.floor((y - cy + plateR) / cellSize);
-                for (var dy = -3; dy <= 3; dy++) for (var dx = -3; dx <= 3; dx++) {
+                var searchRadius = Math.ceil((r + maxR + 0.8) / cellSize);
+                for (var dy = -searchRadius; dy <= searchRadius; dy++) for (var dx = -searchRadius; dx <= searchRadius; dx++) {
                     var nx = gx+dx, ny = gy+dy;
                     if (nx<0||nx>=gridW||ny<0||ny>=gridW) continue;
                     var ni = ny*gridW+nx;
@@ -1178,7 +1179,7 @@
             dots.forEach(function(dot) {
                 var px = Math.floor(dot.x), py = Math.floor(dot.y);
                 if (px < 0 || px >= maskW || py < 0 || py >= maskW) return;
-                var isShape = maskData[(py * maskW + px) * 4] > 128;
+                var isShape = maskData[(py * maskW + px) * 4 + 3] > 128;
                 ctx.beginPath(); ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
                 ctx.fillStyle = rndColor(isShape ? plate.fg : plate.bg, rng);
                 ctx.fill();
@@ -1241,6 +1242,7 @@
         // payload — true if the user skipped after a miss.
 
         var calibrationWarning = false;
+        var calibrationExiting = false;
         var calibrationOddIndex = -1;
         var calibrationSection = document.getElementById('calibration-section');
         var calibrationPatches = document.getElementById('calibration-patches');
@@ -1249,6 +1251,7 @@
         var calibrationSkip = document.getElementById('calibration-skip');
 
         function showCalibration() {
+            calibrationExiting = false;
             calibrationSection.style.display = 'block';
             calibrationSection.scrollIntoView({ behavior: 'smooth' });
             renderCalibrationPatches();
@@ -1296,6 +1299,9 @@
         }
 
         function renderCalibrationPatches() {
+            if (calibrationExiting) return;
+            calibrationRetry.disabled = false;
+            calibrationSkip.disabled = false;
             calibrationFeedback.textContent = '';
             calibrationFeedback.style.color = '';
             calibrationRetry.style.display = 'none';
@@ -1322,18 +1328,29 @@
         }
 
         function onCalibrationPick(e) {
+            if (calibrationExiting) return;
             var picked = parseInt(e.currentTarget.dataset.index, 10);
             if (picked === calibrationOddIndex) {
-                calibrationWarning = false;
                 calibrationFeedback.textContent = 'Good. Continuing to the test.';
                 calibrationFeedback.style.color = 'var(--success)';
-                setTimeout(proceedFromCalibration, 600);
+                exitCalibration(false, 600);
             } else {
                 calibrationFeedback.textContent = "Hmm, that wasn't the brighter one. Your display may be too dim or have a color filter active.";
                 calibrationFeedback.style.color = 'var(--danger)';
                 calibrationRetry.style.display = '';
                 calibrationSkip.style.display = '';
             }
+        }
+
+        function exitCalibration(warning, delay) {
+            if (calibrationExiting) return;
+            calibrationExiting = true;
+            calibrationWarning = warning;
+            calibrationPatches.querySelectorAll('button').forEach(function(btn) { btn.disabled = true; });
+            calibrationRetry.disabled = true;
+            calibrationSkip.disabled = true;
+            if (delay) setTimeout(proceedFromCalibration, delay);
+            else proceedFromCalibration();
         }
 
         function proceedFromCalibration() {
@@ -1346,8 +1363,7 @@
 
         calibrationRetry.addEventListener('click', renderCalibrationPatches);
         calibrationSkip.addEventListener('click', function() {
-            calibrationWarning = true;
-            proceedFromCalibration();
+            exitCalibration(true, 0);
         });
 
         function showDemo() {
@@ -1657,7 +1673,7 @@
                 return result('anomalous', 'Likely Mild Color Difference', 'badge-cvd',
                     'Your answers were close but not exact on ' + (totalRGFails + tritanFailed) +
                     ' plate' + (totalRGFails + tritanFailed > 1 ? 's' : '') +
-                    ' (' + axes.join(' and ') + '). You can probably see most colors, but the subtle differences are a little harder to catch. The clinical name for this pattern is anomalous trichromacy (deuteranomaly or protanomaly).');
+                    ' (' + axes.join(' and ') + '). You can probably see most colors, but the subtle differences are a little harder to catch.');
             }
 
             // 3. Protan-type signal — fails protan-only plates, passes deutan-only.
