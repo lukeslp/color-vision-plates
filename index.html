@@ -514,8 +514,8 @@
     <a href="#main" class="skip-link">Skip to content</a>
     <!-- Android app banner. Hidden until JS confirms Android; iOS Safari
          gets its own native banner from the apple-itunes-app meta tag in
-         <head>. Links to the downloads page, which carries the current
-         release, so no APK file name is fixed here. -->
+         <head>. Links straight to the APK, so change the file name
+         here with each Android release. -->
     <aside class="app-banner" id="app-banner" aria-label="Get the Color Vision Plates app">
         <button type="button" class="app-banner__dismiss" id="app-banner-dismiss" aria-label="Dismiss app banner">&times;</button>
         <img class="app-banner__icon" src="icon-512.png" alt="" width="38" height="38">
@@ -523,7 +523,7 @@
             <div class="app-banner__name">Color Vision Plates</div>
             <div class="app-banner__tagline">Available for Android.</div>
         </div>
-        <a class="app-banner__cta" id="app-banner-install" href="https://dr.eamer.dev/downloads/apps/color-vision-plates/">Get</a>
+        <a class="app-banner__cta" id="app-banner-install" href="https://dr.eamer.dev/downloads/android/color-vision-plates/color-vision-plates-1.0.3.apk">Get</a>
     </aside>
     <main id="main">
         <!-- Hero -->
@@ -537,6 +537,7 @@
                 <button class="btn btn-primary" id="start-btn">Start Screening</button>
                 <p class="hero-method">14 generated colored-dot plates inspired by Ishihara and HRR. An experimental screening, not a medical diagnosis.</p>
                 <a href="#methodology-section" class="hero-method-link">How this works &amp; sources &darr;</a>
+                <a href="https://lukesteuber.com/downloads/apps/what-color-is-this/" class="hero-method-link store-link" id="what-color-link">Get my color-naming app, What Color Is This?</a>
             </div>
         </section>
 
@@ -698,7 +699,7 @@
         <div class="footer-links">
             <a href="#methodology-section">Methodology</a>
             <a href="https://whatcoloristhis.one/test/privacy.html" target="_blank" rel="noopener">Privacy</a>
-            <a href="https://whatcoloristhis.one">The App</a>
+            <a href="https://whatcoloristhis.one">What Color Is This?</a>
             <a href="https://lukesteuber.com">Me</a>
             <a href="https://bsky.app/profile/lukesteuber.com">Bluesky</a>
         </div>
@@ -1984,6 +1985,9 @@
             document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function(l) {
                 l.parentNode.removeChild(l);
             });
+            // The download page offers an APK, so the iPhone app leaves it out.
+            var whatColorLink = document.getElementById('what-color-link');
+            if (whatColorLink) whatColorLink.style.display = 'none';
             var nativeActions = document.querySelector('.testflight-actions');
             if (nativeActions) {
                 // TODO: swap href to the App Store URL once
