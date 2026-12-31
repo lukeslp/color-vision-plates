@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { test } = require('node:test');
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 
-test('holding Enter submits only once and a fresh press can submit a blank', () => {
+test('holding Enter submits only once and a blank keeps the plate', () => {
   const platesSource = html.match(/^        var PLATES = \[[^]*?^        \];/m);
   const answerSource = html.match(/^        function showPlate\([^]*?^        answerInput\.addEventListener\('keydown', [^]*?^        \}\);/m);
   assert.ok(platesSource && answerSource, 'Missing plate or number answer code');
@@ -30,7 +30,8 @@ test('holding Enter submits only once and a fresh press can submit a blank', () 
     displayOrder: [0, 6, 11, 1], // Control, then both red-type classifiers
     window: {}, document: { getElementById: () => element },
     testCanvas: element, progressBar: element, numberAnswer: element,
-    shapeAnswer: element, nextBtn: element, plateSize: () => 320, renderPlate() {},
+    shapeAnswer: element, nextBtn: element, testPlateSize: () => 320, renderPlate() {},
+    usePad: false, focusNumberEntry() { answerInput.value = ''; },
   });
   vm.runInContext(platesSource[0] + '\n' + answerSource[0], context);
   const enter = (repeat = false) => keydown({ key: 'Enter', repeat, preventDefault() {} });
@@ -50,8 +51,23 @@ test('holding Enter submits only once and a fresh press can submit a blank', () 
   assert.equal(answerInput.value, '');
 
   enter();
-  assert.deepEqual(submitted(), [[0, '12'], [6, '']]);
-  assert.equal(context.currentPlate, 2);
+  assert.deepEqual(submitted(), [[0, '12']], 'an empty box should not count as a missed plate');
+  assert.equal(context.currentPlate, 1);
+  assert.match(element.textContent, /^Type a number/);
+  answerInput.value = '3';
+  enter();
+  assert.deepEqual(submitted(), [[0, '12'], [6, '3']]);
+});
+
+test('touch screens use the page number pad, not the system keyboard', () => {
+  assert.match(html, /usePad = [^;]*pointer: coarse/);
+  assert.match(html, /if \(usePad\) \{[^}]*answerInput\.readOnly = true;/);
+  const keys = [...html.matchAll(/class="pad-key[^"]*" data-key="(\w+)"/g)].map(match => match[1]);
+  assert.deepEqual(keys.sort(), ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'delete']);
+});
+
+test('digits are drawn without an outline that would close 6 and 9', () => {
+  assert.doesNotMatch(html, /strokeText/);
 });
 
 test('plate label for screen readers names the task, not the plate group', () => {

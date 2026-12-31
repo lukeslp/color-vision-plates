@@ -73,6 +73,15 @@ test('retake repeats a failed gray-patch check and stays inconclusive until it p
       shapes.get(plate.correct).click();
     }
   }
+  function checkBlankAnswer() {
+    const label = byId('plate-label').textContent;
+    const plate = window.displayedPlate;
+    byId('answer-input').value = '  ';
+    byId('next-btn').click();
+    assert.equal(window.displayedPlate, plate, 'A blank answer keeps the same plate');
+    assert.equal(byId('plate-label').textContent, label);
+    assert.match(byId('plate-question').textContent, /^Type a number/);
+  }
   function finishScreening() {
     for (let i = 1; i <= 14; i++) {
       assert.equal(byId('plate-label').textContent, `Plate ${i} of 14`);
@@ -89,7 +98,9 @@ test('retake repeats a failed gray-patch check and stays inconclusive until it p
 
   byId('start-btn').click();
   skipAfterWrongPatch();
+  checkBlankAnswer();
   answerPlate(); // Practice plate.
+  checkBlankAnswer(); // Control plate: a slip here used to end as Inconclusive.
   assert.equal(finishScreening(), 'Inconclusive');
 
   byId('retake-btn').click();

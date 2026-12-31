@@ -130,6 +130,12 @@ const scenarios = [
   ['one red-green and one tritan', {missed:[2,4]}, 'mild-combined'],
   ['two general red-green screeners', {missed:[2,3]}, 'mild-red-green'],
   ['two tritan plates', {missed:[4,6]}, 'mild-tritan'],
+  ['every screening plate missed reports both ranges', {missed:[2,3,4,5,6,7,8,9,10,11,12,13,14]}, 'multiple'],
+  ['protan classifiers with all tritan plates reports both ranges', {missed:[7,12,4,6,10,11]}, 'multiple'],
+  ['deutan classifiers with all tritan plates reports both ranges', {missed:[8,13,4,6,10,11]}, 'multiple'],
+  ['mixed classifiers with two tritan plates reports both ranges', {missed:[7,8,12,4,6]}, 'multiple'],
+  ['one stray tritan miss keeps the protan result', {missed:[7,12,2,3,4]}, 'protan'],
+  ['one stray tritan miss keeps the deutan result', {missed:[8,13,2,3,4]}, 'deutan'],
 ];
 for (const [name, input, expected] of scenarios) {
   test('scoring: ' + name, () => {
@@ -140,3 +146,9 @@ for (const [name, input, expected] of scenarios) {
     assert.deepEqual(score({...input, reverse:true}), result, 'screening order must not affect scoring');
   });
 }
+
+test('a result that follows blue-yellow misses says so', () => {
+  const result = score({missed:[2,3,4,5,6,7,8,9,10,11,12,13,14]});
+  assert.equal(result.byFailed, 4);
+  assert.match(result.description, /4 blue-yellow/);
+});
