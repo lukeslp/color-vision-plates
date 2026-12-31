@@ -537,6 +537,7 @@
                 <button class="btn btn-primary" id="start-btn">Start Screening</button>
                 <p class="hero-method">14 generated colored-dot plates inspired by Ishihara and HRR. An experimental screening, not a medical diagnosis.</p>
                 <a href="#methodology-section" class="hero-method-link">How this works &amp; sources &darr;</a>
+                <a href="https://lukesteuber.com/downloads/apps/what-color-is-this/" class="hero-method-link store-link" id="what-color-link">Get my color-naming app, What Color Is This?</a>
             </div>
         </section>
 
@@ -1981,6 +1982,9 @@
             document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(function(l) {
                 l.parentNode.removeChild(l);
             });
+            // The download page offers an APK, so the iPhone app leaves it out.
+            var whatColorLink = document.getElementById('what-color-link');
+            if (whatColorLink) whatColorLink.style.display = 'none';
             var nativeActions = document.querySelector('.testflight-actions');
             if (nativeActions) {
                 // TODO: swap href to the App Store URL once
