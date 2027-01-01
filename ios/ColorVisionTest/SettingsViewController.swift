@@ -126,8 +126,9 @@ final class SettingsViewController: UITableViewController {
     (green-weak).
 
     It combines Ishihara-style number plates and HRR-style shape \
-    plates with confusion-line geometry from Brettel, Viénot & Mollon \
-    (1997), scored with the CIEDE2000 color-difference formula. Plate \
+    plates. Plate colors are checked with a single-plane color-vision \
+    simulation (after Viénot, Brettel & Mollon, 1999) and the \
+    CIEDE2000 color-difference formula. Plate \
     1 is a luminance-contrast control: if it is missed, the result is \
     flagged as inconclusive rather than guessed.
 
@@ -161,13 +162,17 @@ final class SettingsViewController: UITableViewController {
 
     Ishihara, S. (1917). Tests for Colour-Blindness. Handaya, Tokyo.
 
-    Hardy, L.H., Rand, G., & Rittler, M.C. (1954). HRR \
-    Pseudoisochromatic Plates for Detecting and Classifying Color \
-    Vision Deficiency. American Optical Company.
+    Hardy, L.H., Rand, G., & Rittler, M.C. (1954). H-R-R \
+    polychromatic plates. Journal of the Optical Society of America, \
+    44(7), 509–523.
 
     Brettel, H., Viénot, F., & Mollon, J.D. (1997). Computerized \
     simulation of color appearance for dichromats. Journal of the \
     Optical Society of America A, 14(10), 2647–2655.
+
+    Viénot, F., Brettel, H., & Mollon, J.D. (1999). Digital video \
+    colourmaps for checking the legibility of displays by dichromats. \
+    Color Research & Application, 24(4), 243–252.
 
     Sharma, G., Wu, W., & Dalal, E.N. (2005). The CIEDE2000 \
     color-difference formula: implementation notes, supplementary \
@@ -182,7 +187,7 @@ final class SettingsViewController: UITableViewController {
     in clinical practice. Clinical and Experimental Optometry, 90(3), \
     157–175.
 
-    The CIEDE2000 and Brettel dichromacy algorithms are public \
+    The CIEDE2000 formula and the dichromat simulation are published \
     algorithms; this app uses original implementations shared with \
     the What Color Is This? project.
 
