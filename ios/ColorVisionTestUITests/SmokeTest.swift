@@ -79,7 +79,7 @@ final class SmokeTest: XCTestCase {
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
 
-        let retake = webView.buttons["Try with different plates"]
+        let retake = webView.buttons["Retake with new dot patterns"]
         XCTAssertTrue(retake.waitForExistence(timeout: 5), "retake button missing on results page")
         retake.tap()
         XCTAssertTrue(cantSee.waitForExistence(timeout: 5), "retake never returned to the plates")

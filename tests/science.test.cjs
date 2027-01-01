@@ -25,6 +25,7 @@ const context = vm.createContext({
 vm.runInContext([
   declaration('labToHex'), platesSource[0], declaration('verifyPlates'),
   declaration('displayFilterNames'), declaration('scoreResults'),
+  html.match(/var DAY_TO_DAY = \{[^]*?\n        \};/)[0],
 ].join('\n'), context);
 const plain = value => JSON.parse(JSON.stringify(value));
 const plates = plain(context.PLATES);
@@ -151,4 +152,67 @@ test('a result that follows blue-yellow misses says so', () => {
   const result = score({missed:[2,3,4,5,6,7,8,9,10,11,12,13,14]});
   assert.equal(result.byFailed, 4);
   assert.match(result.description, /4 blue-yellow/);
+});
+
+test('close answers on blue-yellow plates are not given a red-green clinical name', () => {
+  assert.doesNotMatch(score({near:[4,10]}).description, /deuteranomaly|protanomaly/);
+  assert.doesNotMatch(score({near:[4,7]}).description, /deuteranomaly|protanomaly/);
+  assert.match(score({near:[7,12]}).description, /deuteranomaly or protanomaly/);
+});
+
+test('blue-yellow result text names the confusions and rate its sources give', () => {
+  // National Eye Institute: blue with green, yellow with pink or red.
+  // MedlinePlus Genetics: fewer than 1 in 10,000 people.
+  const result = score({missed:[4,6,10]});
+  const text = [result.description, ...context.DAY_TO_DAY.tritan].join(' ');
+  assert.match(text, /blue from green/);
+  assert.match(text, /fewer than 1 in 10,000/);
+  assert.doesNotMatch(text, /blues from yellows|rarest/);
+});
+
+test('the mild red-green note does not say which plates were missed', () => {
+  // Plates 2 and 3 have two of the widest red-green separations.
+  assert.equal(score({missed:[2,3]}).type, 'mild-red-green');
+  assert.doesNotMatch(context.DAY_TO_DAY['mild-red-green'].join(' '), /subtle plates/);
+});
+
+test('prevalence figures cover the groups they are attached to', () => {
+  // Protanopia and protanomaly are each about 1% of men, together about 2%;
+  // deuteranopia about 1% and deuteranomaly about 5%, together about 6%.
+  assert.match(score({missed:[7,12]}).description, /About 2% of men .* protanopia or protanomaly/);
+  assert.match(score({missed:[8,13]}).description, /About 6% of men .* deuteranopia or deuteranomaly/);
+  // 1 in 12 men and 1 in 200 women is the red-green rate for Northern
+  // European ancestry (MedlinePlus Genetics; Birch 2012 gives 4% to 6.5%
+  // for men of Chinese and Japanese ethnicity).
+  for (const text of [score({missed:[2,3,5]}).description, score({}).description,
+    context.DAY_TO_DAY['mild-red-green'].join(' ')]) {
+    assert.match(text, /Northern European ancestry/);
+  }
+  assert.doesNotMatch(html, /5-8% of men/);
+});
+
+test('recorded brightness gap for the remaining cone on the subtype plates', () => {
+  // Not a pass mark for the plates. Equal L* is equal brightness for typical
+  // vision only; this records how far the cone a dichromat still has differs
+  // between figure and ground, as written up in docs/dichromat-brightness.md.
+  // Linear BT.709 RGB to Smith-Pokorny LMS: Vienot, Brettel & Mollon (1999), eq. 4.
+  const toLms = [[17.8824, 43.5161, 4.11935], [3.45565, 27.1554, 3.86714], [0.0299566, 0.184309, 1.46709]];
+  const linear = c => { c /= 255; return c > 0.04045 ? ((c + 0.055) / 1.055) ** 2.4 : c / 12.92; };
+  const cone = (color, row) => {
+    const rgb = I.hexToRgb(context.labToHex(color.L, color.a, color.b)).map(linear);
+    return toLms[row].reduce((sum, weight, i) => sum + weight * rgb[i], 0);
+  };
+  const doc = fs.readFileSync(path.join(__dirname, '../docs/dichromat-brightness.md'), 'utf8');
+  // Protan brightness from M cones (row 1), deutan from L cones (row 0).
+  for (const [number, group, row, percent] of [
+    [7, 'protan', 1, 39.1], [12, 'protan', 1, 30.2], [8, 'deutan', 0, -13.2], [13, 'deutan', 0, -12.1],
+  ]) {
+    const p = plates[number - 1];
+    assert.deepEqual(p.tests, [group]);
+    const measured = (cone(p.fg, row) / cone(p.bg, row) - 1) * 100;
+    assert.ok(Math.abs(measured - percent) < 0.05, `Plate ${number}: ${measured.toFixed(2)}%`);
+    const written = (percent > 0 ? '+' : '\u2212') + Math.abs(percent).toFixed(1) + '%';
+    assert.ok(doc.includes(`| ${number} | ${group === 'protan' ? 'red-type' : 'green-type'} | ${written} |`),
+      `docs/dichromat-brightness.md is out of step for plate ${number}`);
+  }
 });
