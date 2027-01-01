@@ -12,22 +12,23 @@ const script = html.match(/<script>\s*(\(function\(\) \{\s*'use strict';\s*\/\/ 
 function element() {
   const listeners = new Map();
   return {
-    style: {}, dataset: {}, children: [], value: '',
+    style: {}, dataset: {}, children: [], value: '', disabled: false,
     classList: { add() {}, remove() {} },
     addEventListener(name, fn) { listeners.set(name, fn); },
-    click() { listeners.get('click')({ currentTarget: this }); },
+    click() { if (!this.disabled) this.dispatchClick(); },
+    dispatchClick() { listeners.get('click')({ currentTarget: this }); },
     set innerHTML(value) { this.children.length = 0; },
     appendChild(child) { this.children.push(child); },
     insertBefore(child) { this.children.unshift(child); },
     setAttribute() {},
     getAttribute() { return null; },
-    querySelectorAll() { return []; },
+    querySelectorAll(selector) { return selector === 'button' ? this.children : []; },
     focus() {},
     scrollIntoView() {},
   };
 }
 
-test('retake repeats a failed gray-patch check and stays inconclusive until it passes', () => {
+test('retake repeats a failed gray-patch check and ignores duplicate exit taps', () => {
   const elements = new Map();
   function byId(id) {
     if (!elements.has(id)) elements.set(id, element());
@@ -46,7 +47,7 @@ test('retake repeats a failed gray-patch check and stays inconclusive until it p
   };
   const savedLabels = [];
   const window = {
-    innerWidth: 400, CVT_NATIVE: true, addEventListener() {},
+    innerWidth: 400, CVT_NATIVE: true, plateRenderCount: 0, addEventListener() {},
     webkit: { messageHandlers: { screeningResult: { postMessage: result => savedLabels.push(result.label) } } },
   };
   const math = Object.create(Math);
@@ -59,7 +60,10 @@ test('retake repeats a failed gray-patch check and stays inconclusive until it p
   // Capture the plate shown to the user without drawing it.
   vm.runInContext(script.replace('        initHero();', `
         renderPlate = function(canvas, plate) {
-          if (canvas === testCanvas) window.displayedPlate = plate;
+          if (canvas === testCanvas) {
+            window.displayedPlate = plate;
+            window.plateRenderCount++;
+          }
         };
         window.hasCalibrationWarning = function() { return calibrationWarning; };
         initHero();`), context);
@@ -82,8 +86,8 @@ test('retake repeats a failed gray-patch check and stays inconclusive until it p
     assert.equal(byId('plate-label').textContent, label);
     assert.match(byId('plate-question').textContent, /^Type a number/);
   }
-  function finishScreening() {
-    for (let i = 1; i <= 14; i++) {
+  function finishScreening(first = 1) {
+    for (let i = first; i <= 14; i++) {
       assert.equal(byId('plate-label').textContent, `Plate ${i} of 14`);
       answerPlate();
     }
@@ -91,12 +95,32 @@ test('retake repeats a failed gray-patch check and stays inconclusive until it p
     return byId('result-type').textContent;
   }
   function skipAfterWrongPatch() {
+    assertControlsDisabled(false);
     byId('calibration-patches').children[0].click();
     assert.equal(byId('calibration-skip').style.display, '');
     byId('calibration-skip').click();
+    assertControlsDisabled(true);
+    const renders = window.plateRenderCount;
+    byId('calibration-skip').dispatchClick();
+    byId('calibration-patches').children[3].dispatchClick();
+    byId('calibration-retry').dispatchClick();
+    assertControlsDisabled(true);
+    assert.equal(window.plateRenderCount, renders);
+    assert.equal(timers.length, 0);
+    assert.equal(window.hasCalibrationWarning(), true);
+  }
+  function assertControlsDisabled(expected) {
+    for (const control of [...byId('calibration-patches').children,
+      byId('calibration-retry'), byId('calibration-skip')]) {
+      assert.equal(control.disabled, expected);
+    }
   }
 
   byId('start-btn').click();
+  byId('calibration-patches').children[0].click();
+  const previousPatch = byId('calibration-patches').children[0];
+  byId('calibration-retry').click();
+  assert.notEqual(byId('calibration-patches').children[0], previousPatch);
   skipAfterWrongPatch();
   checkBlankAnswer();
   answerPlate(); // Practice plate.
@@ -113,8 +137,34 @@ test('retake repeats a failed gray-patch check and stays inconclusive until it p
 
   byId('retake-btn').click();
   assert.equal(byId('calibration-section').style.display, 'block');
+  assertControlsDisabled(false);
+  byId('calibration-patches').children[0].click();
+  assert.equal(byId('calibration-skip').style.display, '');
+  const renders = window.plateRenderCount;
   byId('calibration-patches').children[3].click();
+  assertControlsDisabled(true);
+  const feedback = byId('calibration-feedback').textContent;
+  byId('calibration-patches').children[3].click();
+  byId('calibration-patches').children[3].dispatchClick();
+  byId('calibration-patches').children[0].dispatchClick();
+  byId('calibration-skip').dispatchClick();
+  byId('calibration-retry').dispatchClick();
+  assertControlsDisabled(true);
+  assert.equal(window.hasCalibrationWarning(), false);
+  assert.equal(byId('calibration-feedback').textContent, feedback);
+  assert.equal(window.plateRenderCount, renders);
+  assert.equal(timers.length, 1);
   timers.shift()();
+  assert.equal(window.plateRenderCount, renders + 1);
+  answerPlate();
+  byId('calibration-skip').dispatchClick();
+  byId('calibration-patches').children[3].dispatchClick();
+  while (timers.length) timers.shift()();
+  assert.equal(window.plateRenderCount, renders + 2);
+  assert.equal(finishScreening(2), 'Typical Color Vision');
+
+  byId('retake-btn').click();
+  assert.equal(byId('calibration-section').style.display, 'none');
   assert.equal(finishScreening(), 'Typical Color Vision');
-  assert.deepEqual(savedLabels, ['Inconclusive', 'Inconclusive', 'Typical Color Vision']);
+  assert.deepEqual(savedLabels, ['Inconclusive', 'Inconclusive', 'Typical Color Vision', 'Typical Color Vision']);
 });

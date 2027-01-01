@@ -26,6 +26,7 @@ vm.runInContext([
   declaration('labToHex'), platesSource[0], declaration('verifyPlates'),
   declaration('displayFilterNames'), declaration('scoreResults'),
   html.match(/var DAY_TO_DAY = \{[^]*?\n        \};/)[0],
+  declaration('mulberry32'), declaration('poissonDiskSample'),
 ].join('\n'), context);
 const plain = value => JSON.parse(JSON.stringify(value));
 const plates = plain(context.PLATES);
@@ -214,5 +215,56 @@ test('recorded brightness gap for the remaining cone on the subtype plates', () 
     const written = (percent > 0 ? '+' : '\u2212') + Math.abs(percent).toFixed(1) + '%';
     assert.ok(doc.includes(`| ${number} | ${group === 'protan' ? 'red-type' : 'green-type'} | ${written} |`),
       `docs/dichromat-brightness.md is out of step for plate ${number}`);
+  }
+});
+
+test('blue-yellow near misses retain the result identifier without a fixed subtype claim', () => {
+  const result = score({ near: [4, 10] });
+  assert.equal(result.type, 'anomalous');
+  assert.equal(result.rgFailed, 0);
+  assert.equal(result.byFailed, 2);
+  assert.match(result.description, /2 plates \(blue-yellow\)/);
+  assert.doesNotMatch(result.description, /red-green|deuteranomaly|protanomaly|clinical name|anomalous trichromacy/i);
+});
+
+for (const [alpha, expected] of [[0, 'background'], [71, 'background'], [128, 'background'],
+  [129, 'foreground'], [200, 'foreground'], [255, 'foreground']]) {
+  test(`mask alpha ${alpha} selects ${expected}`, () => {
+    const mask = new Uint8ClampedArray(4 * 4 * 4);
+    mask.set([255, 255, 255, alpha], (2 * 4 + 1) * 4);
+    const fills = [];
+    const drawing = {
+      scale() {}, beginPath() {}, arc() {},
+      fill() { fills.push(this.fillStyle); },
+    };
+    const rendering = vm.createContext({
+      window: {}, sessionSalt: 0, mulberry32: context.mulberry32,
+      createMask: () => mask,
+      poissonDiskSample: () => [{ x: 1.8, y: 2.2, r: 0.5 }],
+      rndColor: color => color,
+    });
+    vm.runInContext(declaration('renderPlate'), rendering);
+    rendering.renderPlate({ style: {}, getContext: () => drawing },
+      { seed: 42, fg: 'foreground', bg: 'background' }, 4);
+    assert.deepEqual(fills, ['#111', expected]);
+  });
+}
+
+test('packed dots keep the required gap between every pair', () => {
+  for (const size of [80, 200, 201, 320]) {
+    const radius = size / 2 - 4;
+    const minR = size > 200 ? 2.5 : 2;
+    const maxR = size > 200 ? 6.5 : 4.5;
+    for (const seed of [42, 389, 893]) {
+      const dots = context.poissonDiskSample(size / 2, size / 2, radius, minR, maxR, context.mulberry32(seed));
+      assert.ok(dots.length > 20, `size ${size}, seed ${seed}: empty field`);
+      for (const [i, dot] of dots.entries()) {
+        assert.ok(Math.hypot(dot.x - size / 2, dot.y - size / 2) + dot.r <= radius - 1 + 1e-9);
+        for (const other of dots.slice(i + 1)) {
+          assert.ok(Math.hypot(dot.x - other.x, dot.y - other.y) + 1e-9 >= dot.r + other.r + 0.8,
+            `size ${size}, seed ${seed}: dots violate the 0.8 gap`);
+        }
+      }
+    }
   }
 });
